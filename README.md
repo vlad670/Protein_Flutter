@@ -1,26 +1,28 @@
 # Каталог белков (Protein Catalog) — Flutter
 
-Кроссплатформенное приложение для просмотра и поиска информации о белках на базе предметной области [UniProtKB](https://www.uniprot.org/).
+Кроссплатформенное приложение для просмотра и поиска информации о белках на базе живого API [UniProtKB](https://rest.uniprot.org/).
 
 ## Предметная область
 В каталоге представлены записи о белках со следующими характеристиками:
 - **Идентификаторы:** `accession`, `entryName`, `geneName`.
 - **Биологическое описание:** полное название белка, организм.
 - **Последовательность:** первичная аминокислотная последовательность с форматированием блоками по 10 символов.
-- **Связанные белки:** перечень взаимодействующих белков с возможностью перехода на экран деталей каждого из них.
+- **Связанные белки:** перечень взаимодействующих белков (из блока `INTERACTION` ответа UniProtKB) с параллельной загрузкой через `Future.wait` и переходом на экран деталей.
 
 ## Архитектура
-Проект организован по фичам:
-- `lib/features/protein/domain/` — модель `ProteinModel`, `ProteinDetailData`, исключение `ProteinNotFoundException` и интерфейс репозитория `IProteinRepository`.
-- `lib/features/protein/data/` — моковые данные `mock_proteins.dart` и реализация `ProteinRepository` с параллельной загрузкой связанных белков через `Future.wait`.
-- `lib/features/protein/presentation/` — `ProteinListCubit`, `ProteinDetailBloc`, экраны списка и деталей, виджеты.
-- `lib/common/` — навигация на `go_router` (`AppRoutes`), управление темой (`ThemeCubit`), общий `AppScaffold`.
+Цепочка получения данных: `DioClient` → `ProteinApi` → `NetworkProteinDataSource` → `ProteinRepository` → `Cubit` / `Bloc` → экран.
+- `lib/common/network/` — настройка `Dio` (`DioClient`, базовый URL `https://rest.uniprot.org`, таймауты, `LogInterceptor` в debug) и `sealed class LoadException`.
+- `lib/common/widgets/` — `AppScaffold`, `ThemeToggleButton`, `LoadErrorView` (локализация ошибок и кнопка «Повторить»).
+- `lib/features/protein/domain/` — `ProteinModel`, `ProteinPage`, `ProteinDetailData` и интерфейс `IProteinRepository`.
+- `lib/features/protein/data/` — `ProteinApi`, `UniProtEntryDto` / `UniProtSearchPageDto` (`json_serializable`), `NetworkProteinDataSource`, `UniProtEntryDtoMapper`, `ProteinRepository`.
+- `lib/features/protein/presentation/` — `ProteinListCubit` (поиск с debounce и пагинация по `cursor`), `ProteinDetailBloc`, экраны списка и деталей.
 - `lib/l10n/` — файлы локализации (`app_ru.arb`, `app_en.arb`) и сгенерированный `AppLocalizations`.
 
 ## Команды запуска
 
-### Генерация локализации
+### Кодогенерация DTO и локализации
 ```bash
+dart run build_runner build --delete-conflicting-outputs
 flutter gen-l10n
 ```
 

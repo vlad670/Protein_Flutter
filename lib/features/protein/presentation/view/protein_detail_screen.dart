@@ -1,18 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-
-import '../../../../common/widgets/app_scaffold.dart';
-import '../../domain/i_protein_repository.dart';
-import '../../domain/protein_model.dart';
-import '../bloc/detail/protein_detail_bloc.dart';
-import '../bloc/detail/protein_detail_event.dart';
-import '../bloc/detail/protein_detail_state.dart';
-import '../utils/protein_format.dart';
-
+import 'package:protein/common/widgets/app_scaffold.dart';
+import 'package:protein/common/widgets/load_error_view.dart';
+import 'package:protein/features/protein/domain/i_protein_repository.dart';
+import 'package:protein/features/protein/domain/protein_model.dart';
+import 'package:protein/features/protein/presentation/bloc/detail/protein_detail_bloc.dart';
+import 'package:protein/features/protein/presentation/bloc/detail/protein_detail_event.dart';
+import 'package:protein/features/protein/presentation/bloc/detail/protein_detail_state.dart';
+import 'package:protein/features/protein/presentation/utils/protein_format.dart';
+import 'package:protein/features/protein/presentation/view/widgets/related_row.dart';
+import 'package:protein/features/protein/presentation/view/widgets/section.dart';
 import 'package:protein/l10n/app_localizations.dart';
-
-import 'widgets/section.dart';
-import 'widgets/related_row.dart';
 
 class ProteinDetailScreen extends StatelessWidget {
   const ProteinDetailScreen({super.key, required this.accession});
@@ -36,8 +34,13 @@ class ProteinDetailScreen extends StatelessWidget {
                 AppLocalizations.of(context).detailNotFound(accession),
               ),
             ),
-            ProteinDetailError() => Center(
-              child: Text(AppLocalizations.of(context).systemError),
+            ProteinDetailFailure(:final accession, :final error) => Center(
+              child: LoadErrorView(
+                error: error,
+                onRetry: () => context.read<ProteinDetailBloc>().add(
+                  ProteinDetailRetried(accession),
+                ),
+              ),
             ),
             ProteinDetailLoaded(:final protein, :final relatedProteins) =>
               _DetailContent(

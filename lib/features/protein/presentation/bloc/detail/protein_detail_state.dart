@@ -1,4 +1,5 @@
-import '../../../domain/protein_model.dart';
+import 'package:protein/common/network/load_exception.dart';
+import 'package:protein/features/protein/domain/protein_model.dart';
 
 sealed class ProteinDetailState {
   const ProteinDetailState();
@@ -21,8 +22,9 @@ final class ProteinDetailNotFound extends ProteinDetailState {
   final String accession;
 }
 
-final class ProteinDetailError extends ProteinDetailState {
-  const ProteinDetailError([this.message]);
+final class ProteinDetailFailure extends ProteinDetailState {
+  const ProteinDetailFailure(this.accession, this.error);
 
-  final String? message;
+  final String accession;
+  final LoadException error;
 }
