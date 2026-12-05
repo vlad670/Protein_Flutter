@@ -1,17 +1,47 @@
-# my_catalog
+# Каталог белков (Protein Catalog) — Flutter
 
-A new Flutter project.
+Кроссплатформенное приложение для просмотра и поиска информации о белках на базе живого API [UniProtKB](https://rest.uniprot.org/).
 
-## Getting Started
+## Предметная область
+В каталоге представлены записи о белках со следующими характеристиками:
+- **Идентификаторы:** `accession`, `entryName`, `geneName`.
+- **Биологическое описание:** полное название белка, организм.
+- **Последовательность:** первичная аминокислотная последовательность с форматированием блоками по 10 символов.
+- **Связанные белки:** перечень взаимодействующих белков (из блока `INTERACTION` ответа UniProtKB) с параллельной загрузкой через `Future.wait` и переходом на экран деталей.
 
-This project is a starting point for a Flutter application.
+## Архитектура
+Цепочка получения данных: `DioClient` → `ProteinApi` → `NetworkProteinDataSource` → `ProteinRepository` → `Cubit` / `Bloc` → экран.
+- `lib/common/network/` — настройка `Dio` (`DioClient`, базовый URL `https://rest.uniprot.org`, таймауты, `LogInterceptor` в debug) и `sealed class LoadException`.
+- `lib/common/widgets/` — `AppScaffold`, `ThemeToggleButton`, `LoadErrorView` (локализация ошибок и кнопка «Повторить»).
+- `lib/features/protein/domain/` — `ProteinModel`, `ProteinPage`, `ProteinDetailData` и интерфейс `IProteinRepository`.
+- `lib/features/protein/data/` — `ProteinApi`, `UniProtEntryDto` / `UniProtSearchPageDto` (`json_serializable`), `NetworkProteinDataSource`, `UniProtEntryDtoMapper`, `ProteinRepository`.
+- `lib/features/protein/presentation/` — `ProteinListCubit` (поиск с debounce и пагинация по `cursor`), `ProteinDetailBloc`, экраны списка и деталей.
+- `lib/l10n/` — файлы локализации (`app_ru.arb`, `app_en.arb`) и сгенерированный `AppLocalizations`.
 
-A few resources to get you started if this is your first Flutter project:
+## Команды запуска
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+### Кодогенерация DTO и локализации
+```bash
+dart run build_runner build --delete-conflicting-outputs
+flutter gen-l10n
+```
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+### Запуск на Windows (Desktop)
+```bash
+flutter run -d windows
+```
+
+### Запуск в браузере (Web)
+```bash
+flutter run -d chrome
+```
+
+### Запуск с принудительной локалью
+```bash
+flutter run -d chrome --dart-define=LOCALE=en
+```
+
+### Проверка анализатором
+```bash
+flutter analyze
+```
