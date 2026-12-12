@@ -36,18 +36,22 @@ final class ProteinPage {
   const ProteinPage({
     required this.items,
     this.nextCursor,
+    this.fromCache = false,
   });
 
   final List<ProteinModel> items;
   final String? nextCursor;
+  final bool fromCache;
 }
 
 final class ProteinDetailData {
   const ProteinDetailData({
     required this.mainProtein,
     required this.relatedProteins,
+    this.fromCache = false,
   });
 
   final ProteinModel mainProtein;
   final List<ProteinModel> relatedProteins;
+  final bool fromCache;
 }

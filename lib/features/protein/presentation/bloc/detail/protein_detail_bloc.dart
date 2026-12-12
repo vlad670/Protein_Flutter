@@ -26,6 +26,7 @@ class ProteinDetailBloc extends Bloc<ProteinDetailEvent, ProteinDetailState> {
         ProteinDetailLoaded(
           detailData.mainProtein,
           relatedProteins: detailData.relatedProteins,
+          fromCache: detailData.fromCache,
         ),
       );
     } on NotFoundException {

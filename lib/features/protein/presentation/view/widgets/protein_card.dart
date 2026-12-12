@@ -7,16 +7,17 @@ import 'package:protein/features/protein/presentation/view/widgets/card_surface.
 import 'package:protein/l10n/app_localizations.dart';
 
 class ProteinCard extends StatelessWidget {
-  const ProteinCard({super.key, required this.protein});
+  const ProteinCard({super.key, required this.protein, this.onTap});
 
   final ProteinModel protein;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context);
     return CardSurface(
-      onTap: () => context.push(AppRoutes.detail(protein.accession)),
+      onTap: onTap ?? () => context.push(AppRoutes.detail(protein.accession)),
       child: Row(
         children: [
           Container(

@@ -1,22 +1,14 @@
 # Каталог белков (Protein Catalog) — Flutter
 
-Кроссплатформенное приложение для просмотра и поиска информации о белках на базе живого API [UniProtKB](https://rest.uniprot.org/).
+Кроссплатформенное приложение для просмотра, поиска, кэширования и сохранения в избранное информации о белках на базе [UniProtKB REST API](https://rest.uniprot.org/).
 
-## Предметная область
-В каталоге представлены записи о белках со следующими характеристиками:
-- **Идентификаторы:** `accession`, `entryName`, `geneName`.
-- **Биологическое описание:** полное название белка, организм.
-- **Последовательность:** первичная аминокислотная последовательность с форматированием блоками по 10 символов.
-- **Связанные белки:** перечень взаимодействующих белков (из блока `INTERACTION` ответа UniProtKB) с параллельной загрузкой через `Future.wait` и переходом на экран деталей.
-
-## Архитектура
-Цепочка получения данных: `DioClient` → `ProteinApi` → `NetworkProteinDataSource` → `ProteinRepository` → `Cubit` / `Bloc` → экран.
-- `lib/common/network/` — настройка `Dio` (`DioClient`, базовый URL `https://rest.uniprot.org`, таймауты, `LogInterceptor` в debug) и `sealed class LoadException`.
-- `lib/common/widgets/` — `AppScaffold`, `ThemeToggleButton`, `LoadErrorView` (локализация ошибок и кнопка «Повторить»).
-- `lib/features/protein/domain/` — `ProteinModel`, `ProteinPage`, `ProteinDetailData` и интерфейс `IProteinRepository`.
-- `lib/features/protein/data/` — `ProteinApi`, `UniProtEntryDto` / `UniProtSearchPageDto` (`json_serializable`), `NetworkProteinDataSource`, `UniProtEntryDtoMapper`, `ProteinRepository`.
-- `lib/features/protein/presentation/` — `ProteinListCubit` (поиск с debounce и пагинация по `cursor`), `ProteinDetailBloc`, экраны списка и деталей.
-- `lib/l10n/` — файлы локализации (`app_ru.arb`, `app_en.arb`) и сгенерированный `AppLocalizations`.
+## Возможности
+- **Сетевой слой (`Dio` + `json_serializable`):** загрузка списка белков, курсорная пагинация, серверный поиск с задержкой ввода и параллельная загрузка связанных белков (`Future.wait`).
+- **Настройки без мигания (`SharedPreferencesWithCache`):** тема (светлая/тёмная) и язык (RU/EN) читаются в `main()` до `runApp()` и восстанавливаются с первого кадра.
+- **Локальное хранилище и офлайн (`SharedPreferencesAsync`):** кэширование страниц списка и открытых деталей; при отсутствии сети или таймауте показываются сохранённые данные с плашкой `CacheBanner`.
+- **Избранное (`FavoritesCubit`):** добавление/удаление звездой на экране детали, хранение полных записей целиком (работает без сети) и экспорт в CSV (`protein_favorites.csv`).
+- **Экспорт файла (`ExportResult` + условный импорт):** в браузере скачивание через `package:web` (`Blob`), на Android и Desktop сохранение на диск через `path_provider` + `dart:io` с выводом пути в `SnackBar`.
+- **Адаптивная раскладка (`ShellRoute` + `AdaptiveShell`):** при ширине окна от `840` логических пикселей список отображается слева (`420` px), а деталь или избранное — справа; при узком окне экраны сменяют друг друга.
 
 ## Команды запуска
 
@@ -26,19 +18,19 @@ dart run build_runner build --delete-conflicting-outputs
 flutter gen-l10n
 ```
 
+### Запуск в браузере (Web — фиксированный порт для сохранения LocalStorage)
+```bash
+flutter run -d chrome --web-port 8080
+```
+
+### Запуск на Android (эмулятор или устройство)
+```bash
+flutter run -d android
+```
+
 ### Запуск на Windows (Desktop)
 ```bash
 flutter run -d windows
-```
-
-### Запуск в браузере (Web)
-```bash
-flutter run -d chrome
-```
-
-### Запуск с принудительной локалью
-```bash
-flutter run -d chrome --dart-define=LOCALE=en
 ```
 
 ### Проверка анализатором

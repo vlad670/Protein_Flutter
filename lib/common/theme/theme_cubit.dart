@@ -1,14 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:protein/common/settings/settings_storage.dart';
 
-/// Какая тема сейчас включена: светлая или тёмная.
-///
-/// Состояние здесь одно значение ThemeMode, отдельный класс состояния не
-/// нужен.
 class ThemeCubit extends Cubit<ThemeMode> {
-  ThemeCubit() : super(ThemeMode.light);
+  ThemeCubit(this._settings) : super(_settings.themeMode);
+
+  final SettingsStorage _settings;
 
   void toggle() {
-    emit(state == ThemeMode.light ? ThemeMode.dark : ThemeMode.light);
+    final next = state == ThemeMode.light ? ThemeMode.dark : ThemeMode.light;
+    emit(next);
+    _settings.setThemeMode(next);
   }
 }

@@ -8,6 +8,8 @@ import 'package:protein/features/protein/presentation/bloc/detail/protein_detail
 import 'package:protein/features/protein/presentation/bloc/detail/protein_detail_event.dart';
 import 'package:protein/features/protein/presentation/bloc/detail/protein_detail_state.dart';
 import 'package:protein/features/protein/presentation/utils/protein_format.dart';
+import 'package:protein/features/protein/presentation/view/widgets/cache_banner.dart';
+import 'package:protein/features/protein/presentation/view/widgets/favorite_button.dart';
 import 'package:protein/features/protein/presentation/view/widgets/related_row.dart';
 import 'package:protein/features/protein/presentation/view/widgets/section.dart';
 import 'package:protein/l10n/app_localizations.dart';
@@ -24,6 +26,16 @@ class ProteinDetailScreen extends StatelessWidget {
           ProteinDetailBloc(context.read<IProteinRepository>())
             ..add(ProteinDetailOpened(accession)),
       child: AppScaffold(
+        actions: [
+          BlocBuilder<ProteinDetailBloc, ProteinDetailState>(
+            builder: (context, state) => switch (state) {
+              ProteinDetailLoaded(:final protein) => FavoriteButton(
+                protein: protein,
+              ),
+              _ => const SizedBox.shrink(),
+            },
+          ),
+        ],
         body: BlocBuilder<ProteinDetailBloc, ProteinDetailState>(
           builder: (context, state) => switch (state) {
             ProteinDetailLoading() => const Center(
@@ -42,10 +54,15 @@ class ProteinDetailScreen extends StatelessWidget {
                 ),
               ),
             ),
-            ProteinDetailLoaded(:final protein, :final relatedProteins) =>
+            ProteinDetailLoaded(
+              :final protein,
+              :final relatedProteins,
+              :final fromCache,
+            ) =>
               _DetailContent(
                 protein: protein,
                 relatedProteins: relatedProteins,
+                fromCache: fromCache,
               ),
           },
         ),
@@ -55,126 +72,140 @@ class ProteinDetailScreen extends StatelessWidget {
 }
 
 class _DetailContent extends StatelessWidget {
-  const _DetailContent({required this.protein, required this.relatedProteins});
+  const _DetailContent({
+    required this.protein,
+    required this.relatedProteins,
+    required this.fromCache,
+  });
 
   final ProteinModel protein;
   final List<ProteinModel> relatedProteins;
+  final bool fromCache;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context);
 
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(24),
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 640),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  Container(
-                    width: 80,
-                    height: 80,
-                    decoration: const BoxDecoration(shape: BoxShape.circle),
-                    child: Center(
-                      child: Text(
-                        protein.displayName.substring(0, 1).toUpperCase(),
-                        style: theme.textTheme.headlineMedium?.copyWith(
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 20),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+    return Column(
+      children: [
+        if (fromCache) const CacheBanner(),
+        Expanded(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(24),
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 640),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
-                        Text(
-                          l10n.proteinAccession(protein.accession),
-                          style: theme.textTheme.labelLarge?.copyWith(
-                            color: theme.colorScheme.onSurfaceVariant,
+                        Container(
+                          width: 80,
+                          height: 80,
+                          decoration: const BoxDecoration(
+                            shape: BoxShape.circle,
+                          ),
+                          child: Center(
+                            child: Text(
+                              protein.displayName.substring(0, 1).toUpperCase(),
+                              style: theme.textTheme.headlineMedium?.copyWith(
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
                           ),
                         ),
-                        Text(
-                          protein.displayName,
-                          style: theme.textTheme.headlineMedium,
-                        ),
-                        Text(
-                          protein.geneName,
-                          style: theme.textTheme.titleMedium,
+                        const SizedBox(width: 20),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                l10n.proteinAccession(protein.accession),
+                                style: theme.textTheme.labelLarge?.copyWith(
+                                  color: theme.colorScheme.onSurfaceVariant,
+                                ),
+                              ),
+                              Text(
+                                protein.displayName,
+                                style: theme.textTheme.headlineMedium,
+                              ),
+                              Text(
+                                protein.geneName,
+                                style: theme.textTheme.titleMedium,
+                              ),
+                            ],
+                          ),
                         ),
                       ],
                     ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 24),
-              Card(
-                elevation: 0,
-                color: theme.colorScheme.surfaceContainerHighest.withValues(
-                  alpha: 0.5,
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.all(16.0),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _InfoRow(
-                        title: l10n.detailOrganism,
-                        value: protein.organism,
-                      ),
-                      const SizedBox(height: 8),
-                      _InfoRow(
-                        title: l10n.detailProteinName,
-                        value: protein.proteinName,
-                      ),
-                      const SizedBox(height: 8),
-                      _InfoRow(
-                        title: l10n.detailSequenceLength(
-                          protein.sequence.length,
+                    const SizedBox(height: 24),
+                    Card(
+                      elevation: 0,
+                      color: theme.colorScheme.surfaceContainerHighest
+                          .withValues(alpha: 0.5),
+                      child: Padding(
+                        padding: const EdgeInsets.all(16.0),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            _InfoRow(
+                              title: l10n.detailOrganism,
+                              value: protein.organism,
+                            ),
+                            const SizedBox(height: 8),
+                            _InfoRow(
+                              title: l10n.detailProteinName,
+                              value: protein.proteinName,
+                            ),
+                            const SizedBox(height: 8),
+                            _InfoRow(
+                              title: l10n.detailSequenceLength(
+                                protein.sequence.length,
+                              ),
+                              value: '',
+                            ),
+                          ],
                         ),
-                        value: '',
                       ),
-                    ],
-                  ),
+                    ),
+                    const SizedBox(height: 24),
+                    Section(title: l10n.sectionSequence),
+                    const SizedBox(height: 8),
+                    Container(
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        color: theme.colorScheme.surfaceContainerHighest
+                            .withValues(alpha: 0.3),
+                        border: Border.all(
+                          color: theme.colorScheme.outlineVariant,
+                        ),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Text(
+                        protein.sequence.isEmpty
+                            ? l10n.noSequence
+                            : _formatSequence(protein.sequence),
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          fontFamily: 'monospace',
+                          letterSpacing: 1.2,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 24),
+                    Section(title: l10n.sectionRelated),
+                    const SizedBox(height: 12),
+                    RelatedRow(relatedProteins: relatedProteins),
+                    const SizedBox(height: 40),
+                  ],
                 ),
               ),
-              const SizedBox(height: 24),
-              Section(title: l10n.sectionSequence),
-              const SizedBox(height: 8),
-              Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: theme.colorScheme.surfaceContainerHighest.withValues(
-                    alpha: 0.3,
-                  ),
-                  border: Border.all(color: theme.colorScheme.outlineVariant),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Text(
-                  protein.sequence.isEmpty
-                      ? l10n.noSequence
-                      : _formatSequence(protein.sequence),
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    fontFamily: 'monospace',
-                    letterSpacing: 1.2,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 24),
-              Section(title: l10n.sectionRelated),
-              const SizedBox(height: 12),
-              RelatedRow(relatedProteins: relatedProteins),
-              const SizedBox(height: 40),
-            ],
+            ),
           ),
         ),
-      ),
+      ],
     );
   }
 
