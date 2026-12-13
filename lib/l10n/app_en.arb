@@ -36,5 +36,18 @@
   "emptyRelated": "No related proteins found.",
   "nothingFound": "Nothing found",
   "systemError": "System error occurred",
-  "noSequence": "No sequence available"
+  "noSequence": "No sequence available",
+  "errorNoConnection": "No connection to the server. Check your internet",
+  "errorTimeout": "The server took too long to respond",
+  "errorNotFound": "No such record",
+  "errorServer": "Server error ({code})",
+  "@errorServer": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "errorBadResponse": "Server returned an unexpected response",
+  "actionRetry": "Retry"
 }

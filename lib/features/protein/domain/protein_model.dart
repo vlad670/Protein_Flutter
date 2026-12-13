@@ -32,11 +32,22 @@ final class ProteinModel {
   final List<RelatedProtein> related;
 }
 
+final class ProteinPage {
+  const ProteinPage({
+    required this.items,
+    this.nextCursor,
+  });
+
+  final List<ProteinModel> items;
+  final String? nextCursor;
+}
+
 final class ProteinDetailData {
   const ProteinDetailData({
     required this.mainProtein,
     required this.relatedProteins,
   });
+
   final ProteinModel mainProtein;
   final List<ProteinModel> relatedProteins;
 }

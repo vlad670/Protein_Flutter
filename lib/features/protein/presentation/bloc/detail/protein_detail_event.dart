@@ -1,9 +1,13 @@
 sealed class ProteinDetailEvent {
-  const ProteinDetailEvent();
+  const ProteinDetailEvent(this.accession);
+
+  final String accession;
 }
 
 final class ProteinDetailOpened extends ProteinDetailEvent {
-  const ProteinDetailOpened(this.accession);
+  const ProteinDetailOpened(super.accession);
+}
 
-  final String accession;
+final class ProteinDetailRetried extends ProteinDetailEvent {
+  const ProteinDetailRetried(super.accession);
 }

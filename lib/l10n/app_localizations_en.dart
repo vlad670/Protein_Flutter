@@ -62,4 +62,25 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noSequence => 'No sequence available';
+
+  @override
+  String get errorNoConnection =>
+      'No connection to the server. Check your internet';
+
+  @override
+  String get errorTimeout => 'The server took too long to respond';
+
+  @override
+  String get errorNotFound => 'No such record';
+
+  @override
+  String errorServer(String code) {
+    return 'Server error ($code)';
+  }
+
+  @override
+  String get errorBadResponse => 'Server returned an unexpected response';
+
+  @override
+  String get actionRetry => 'Retry';
 }

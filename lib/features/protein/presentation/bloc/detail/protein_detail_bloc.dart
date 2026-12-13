@@ -1,25 +1,26 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:protein/common/network/load_exception.dart';
 import 'package:protein/features/protein/domain/i_protein_repository.dart';
 import 'package:protein/features/protein/presentation/bloc/detail/protein_detail_event.dart';
 import 'package:protein/features/protein/presentation/bloc/detail/protein_detail_state.dart';
-import 'package:protein/features/protein/domain/protein_exceptions.dart';
 
 class ProteinDetailBloc extends Bloc<ProteinDetailEvent, ProteinDetailState> {
   ProteinDetailBloc(this._repository) : super(const ProteinDetailLoading()) {
-    on<ProteinDetailOpened>(_onOpened);
+    on<ProteinDetailOpened>(_onLoadRequested);
+    on<ProteinDetailRetried>(_onLoadRequested);
   }
 
   final IProteinRepository _repository;
 
-  Future<void> _onOpened(
-    ProteinDetailOpened event,
+  Future<void> _onLoadRequested(
+    ProteinDetailEvent event,
     Emitter<ProteinDetailState> emit,
   ) async {
+    emit(const ProteinDetailLoading());
     try {
       final detailData = await _repository.getProteinDetailData(
         event.accession,
       );
-
       if (isClosed) return;
       emit(
         ProteinDetailLoaded(
@@ -27,12 +28,12 @@ class ProteinDetailBloc extends Bloc<ProteinDetailEvent, ProteinDetailState> {
           relatedProteins: detailData.relatedProteins,
         ),
       );
-    } on ProteinNotFoundException {
+    } on NotFoundException {
       if (isClosed) return;
       emit(ProteinDetailNotFound(event.accession));
-    } catch (_) {
+    } on LoadException catch (error) {
       if (isClosed) return;
-      emit(const ProteinDetailError());
+      emit(ProteinDetailFailure(event.accession, error));
     }
   }
 }
