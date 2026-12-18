@@ -36,6 +36,7 @@ class ProteinListCubit extends Cubit<ProteinListState> {
         query: current.query,
         items: current.items,
         nextCursor: current.nextCursor,
+        fromCache: current.fromCache,
         isLoadingMore: true,
       ),
     );
@@ -57,6 +58,7 @@ class ProteinListCubit extends Cubit<ProteinListState> {
           query: current.query,
           items: [...current.items, ...uniqueNext],
           nextCursor: page.nextCursor,
+          fromCache: current.fromCache || page.fromCache,
         ),
       );
     } on LoadException catch (error) {
@@ -66,6 +68,7 @@ class ProteinListCubit extends Cubit<ProteinListState> {
           query: current.query,
           items: current.items,
           nextCursor: current.nextCursor,
+          fromCache: current.fromCache,
           loadMoreError: error,
         ),
       );
@@ -82,6 +85,7 @@ class ProteinListCubit extends Cubit<ProteinListState> {
           query: query,
           items: page.items,
           nextCursor: page.nextCursor,
+          fromCache: page.fromCache,
         ),
       );
     } on LoadException catch (error) {

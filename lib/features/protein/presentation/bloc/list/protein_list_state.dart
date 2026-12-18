@@ -16,12 +16,14 @@ final class ProteinListLoaded extends ProteinListState {
     required super.query,
     required this.items,
     this.nextCursor,
+    this.fromCache = false,
     this.isLoadingMore = false,
     this.loadMoreError,
   });
 
   final List<ProteinModel> items;
   final String? nextCursor;
+  final bool fromCache;
   final bool isLoadingMore;
   final LoadException? loadMoreError;
 

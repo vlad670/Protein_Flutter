@@ -10,10 +10,15 @@ final class ProteinDetailLoading extends ProteinDetailState {
 }
 
 final class ProteinDetailLoaded extends ProteinDetailState {
-  const ProteinDetailLoaded(this.protein, {required this.relatedProteins});
+  const ProteinDetailLoaded(
+    this.protein, {
+    required this.relatedProteins,
+    this.fromCache = false,
+  });
 
   final ProteinModel protein;
   final List<ProteinModel> relatedProteins;
+  final bool fromCache;
 }
 
 final class ProteinDetailNotFound extends ProteinDetailState {
