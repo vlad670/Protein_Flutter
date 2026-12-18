@@ -45,6 +45,22 @@ final class StoredProteinDto {
 }
 
 @JsonSerializable(createToJson: true, explicitToJson: true)
+final class StoredProteinPageDto {
+  const StoredProteinPageDto({
+    required this.items,
+    this.nextCursor,
+  });
+
+  factory StoredProteinPageDto.fromJson(Map<String, dynamic> json) =>
+      _$StoredProteinPageDtoFromJson(json);
+
+  final List<StoredProteinDto> items;
+  final String? nextCursor;
+
+  Map<String, dynamic> toJson() => _$StoredProteinPageDtoToJson(this);
+}
+
+@JsonSerializable(createToJson: true, explicitToJson: true)
 final class StoredProteinDetailDto {
   const StoredProteinDetailDto({
     required this.mainProtein,

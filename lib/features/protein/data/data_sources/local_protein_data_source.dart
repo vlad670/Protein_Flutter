@@ -18,14 +18,22 @@ final class LocalProteinDataSource implements ILocalProteinDataSource {
   static String _detailKey(String accession) => 'detail_$accession';
 
   @override
-  Future<List<StoredProteinDto>?> getPage({String? cursor}) =>
-      _readList(_pageKey(cursor));
+  Future<StoredProteinPageDto?> getPage({String? cursor}) async {
+    final json = await _prefs.getString(_pageKey(cursor));
+    if (json == null) return null;
+    try {
+      final map = jsonDecode(json) as Map<String, dynamic>;
+      return StoredProteinPageDto.fromJson(map);
+    } on Object {
+      return null;
+    }
+  }
 
   @override
   Future<void> savePage({
     String? cursor,
-    required List<StoredProteinDto> items,
-  }) => _writeList(_pageKey(cursor), items);
+    required StoredProteinPageDto page,
+  }) => _prefs.setString(_pageKey(cursor), jsonEncode(page.toJson()));
 
   @override
   Future<StoredProteinDetailDto?> getDetail(String accession) async {

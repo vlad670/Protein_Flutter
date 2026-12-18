@@ -56,6 +56,28 @@ Map<String, dynamic> _$StoredProteinDtoToJson(StoredProteinDto instance) =>
       'related': instance.related.map((e) => e.toJson()).toList(),
     };
 
+StoredProteinPageDto _$StoredProteinPageDtoFromJson(
+  Map<String, dynamic> json,
+) => $checkedCreate('StoredProteinPageDto', json, ($checkedConvert) {
+  final val = StoredProteinPageDto(
+    items: $checkedConvert(
+      'items',
+      (v) => (v as List<dynamic>)
+          .map((e) => StoredProteinDto.fromJson(e as Map<String, dynamic>))
+          .toList(),
+    ),
+    nextCursor: $checkedConvert('nextCursor', (v) => v as String?),
+  );
+  return val;
+});
+
+Map<String, dynamic> _$StoredProteinPageDtoToJson(
+  StoredProteinPageDto instance,
+) => <String, dynamic>{
+  'items': instance.items.map((e) => e.toJson()).toList(),
+  'nextCursor': instance.nextCursor,
+};
+
 StoredProteinDetailDto _$StoredProteinDetailDtoFromJson(
   Map<String, dynamic> json,
 ) => $checkedCreate('StoredProteinDetailDto', json, ($checkedConvert) {

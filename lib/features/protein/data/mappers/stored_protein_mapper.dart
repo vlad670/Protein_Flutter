@@ -31,6 +31,21 @@ extension StoredProteinDtoMapper on StoredProteinDto {
   );
 }
 
+extension StoredProteinPageMapper on ProteinPage {
+  StoredProteinPageDto toStored() => StoredProteinPageDto(
+    items: [for (final item in items) item.toStored()],
+    nextCursor: nextCursor,
+  );
+}
+
+extension StoredProteinPageDtoMapper on StoredProteinPageDto {
+  ProteinPage toModel({bool fromCache = true}) => ProteinPage(
+    items: [for (final item in items) item.toModel()],
+    nextCursor: nextCursor,
+    fromCache: fromCache,
+  );
+}
+
 extension StoredProteinDetailMapper on ProteinDetailData {
   StoredProteinDetailDto toStored() => StoredProteinDetailDto(
     mainProtein: mainProtein.toStored(),

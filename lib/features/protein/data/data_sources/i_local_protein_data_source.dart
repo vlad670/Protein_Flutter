@@ -1,11 +1,11 @@
 import 'package:protein/features/protein/data/dto/stored_protein_dto.dart';
 
 abstract interface class ILocalProteinDataSource {
-  Future<List<StoredProteinDto>?> getPage({String? cursor});
+  Future<StoredProteinPageDto?> getPage({String? cursor});
 
   Future<void> savePage({
     String? cursor,
-    required List<StoredProteinDto> items,
+    required StoredProteinPageDto page,
   });
 
   Future<StoredProteinDetailDto?> getDetail(String accession);

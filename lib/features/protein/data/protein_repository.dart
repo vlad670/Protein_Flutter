@@ -27,17 +27,18 @@ final class ProteinRepository implements IProteinRepository {
         cursor: cursor,
       );
       final items = [for (final dto in pageDto.results) dto.toModel()];
-      if (isDefaultList) {
-        await _local.savePage(
-          cursor: cursor,
-          items: [for (final item in items) item.toStored()],
-        );
-      }
-      return ProteinPage(
+      final page = ProteinPage(
         items: items,
         nextCursor: nextCursor,
         fromCache: false,
       );
+      if (isDefaultList) {
+        await _local.savePage(
+          cursor: cursor,
+          page: page.toStored(),
+        );
+      }
+      return page;
     } on LoadException catch (error) {
       if (error is! NoConnectionException && error is! TimeoutLoadException) {
         rethrow;
@@ -45,11 +46,7 @@ final class ProteinRepository implements IProteinRepository {
       if (!isDefaultList) rethrow;
       final cached = await _local.getPage(cursor: cursor);
       if (cached == null) rethrow;
-      return ProteinPage(
-        items: [for (final item in cached) item.toModel()],
-        nextCursor: null,
-        fromCache: true,
-      );
+      return cached.toModel(fromCache: true);
     }
   }
 
